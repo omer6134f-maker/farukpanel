@@ -182,5 +182,106 @@ document.getElementById('result').textContent=message;
       .catch(() => show(null));
   })();
 </script>
+  <script>
+const API = "https://farukpanel-api.omer6134f.workers.dev";
+
+const panel = document.createElement("div");
+panel.id = "loginPanel";
+
+panel.innerHTML = `
+<style>
+#loginPanel {
+position:fixed;
+inset:0;
+z-index:99999;
+background:#100d1c;
+display:flex;
+align-items:center;
+justify-content:center;
+font-family:Arial;
+color:white;
+}
+.login-box {
+width:85%;
+max-width:360px;
+background:#211b32;
+padding:25px;
+border-radius:18px;
+}
+.login-box h2 {text-align:center}
+.login-box input {
+width:100%;
+box-sizing:border-box;
+padding:14px;
+margin:8px 0;
+border:0;
+border-radius:8px;
+}
+.login-box button {
+width:100%;
+padding:14px;
+margin-top:10px;
+border:0;
+border-radius:8px;
+background:#8b5cf6;
+color:white;
+font-weight:bold;
+}
+#loginMessage {text-align:center;font-size:13px}
+</style>
+
+<div class="login-box">
+<h2>InstaPanel</h2>
+<input id="userEmail" type="email" placeholder="E-posta">
+<input id="userPassword" type="password" placeholder="Şifre">
+<button id="loginBtn">Giriş Yap</button>
+<button id="registerBtn">Kayıt Ol</button>
+<p id="loginMessage"></p>
+</div>
+`;
+
+document.body.appendChild(panel);
+
+async function sendRequest(path) {
+const message = document.getElementById("loginMessage");
+const email = document.getElementById("userEmail").value;
+const password = document.getElementById("userPassword").value;
+
+if (!email || !password) {
+message.textContent = "E-posta ve şifre gerekli.";
+return;
+}
+
+message.textContent = "İşlem yapılıyor...";
+
+try {
+const response = await fetch(API + path, {
+method: "POST",
+credentials: "include",
+headers: {"Content-Type":"application/json"},
+body: JSON.stringify({email, password})
+});
+
+const data = await response.json();
+
+if (!response.ok) {
+message.textContent = data.error || "İşlem başarısız.";
+return;
+}
+
+message.textContent = "İşlem başarılı!";
+panel.remove();
+
+} catch (error) {
+message.textContent = "Bağlantı hatası. Tekrar dene.";
+}
+}
+
+document.getElementById("loginBtn").onclick =
+() => sendRequest("/api/login");
+
+document.getElementById("registerBtn").onclick =
+() => sendRequest("/api/register");
+</script>
 </body>
 </html>
