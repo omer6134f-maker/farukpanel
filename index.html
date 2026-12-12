@@ -1,1 +1,70 @@
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d1c">
+<title>InstaPanel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d1c;color:white;font-family:Arial,sans-serif}
+header{padding:24px;background:#191429;border-bottom:1px solid #392b4a}
+.logo{font-size:27px;font-weight:bold}
+.logo span{color:#d66aff}
+header p,.sub{color:#aaa;font-size:13px}
+main{padding:22px;max-width:850px;margin:auto}
+h2{font-size:25px}
+.stats,.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#1c172b;border:1px solid #392b4a;border-radius:15px;padding:17px;margin:14px 0}
+small{color:#aaa}
+.stat strong{display:block;font-size:22px;margin-top:10px}
+.tools button{background:#292039;color:white;border:1px solid #493553;border-radius:12px;padding:18px 10px;text-align:left;font-size:14px}
+.tools button span{display:block;font-size:23px;margin-bottom:10px}
+.action{background:linear-gradient(100deg,#a33bea,#e044a9);color:white;border:0;border-radius:10px;padding:13px;font-weight:bold}
+footer{text-align:center;color:#888;padding:25px;font-size:12px}
+#result{color:#d9a6ff;font-size:13px;margin-top:15px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">Insta<span>Panel</span> ✦</div>
+<p>INSTAGRAM MANAGEMENT PLATFORM</p>
+</header>
+<main>
+<h2>Hoş geldin! 👋</h2>
+<p class="sub">Instagram yönetim merkezine hoş geldin.</p>
+<div class="stats">
+<div class="card stat"><small>Bağlı hesaplar</small><strong>0</strong></div>
+<div class="card stat"><small>API durumu</small><strong>Bekleniyor</strong></div>
+</div>
+<section class="card">
+<h3>🚀 Hızlı Araçlar</h3>
+<div class="tools">
+<button onclick="show('Profil yönetimi hazırlanıyor.')"><span>👤</span>Profil yönetimi</button>
+<button onclick="show('Gönderi araçları hazırlanıyor.')"><span>📸</span>Gönderi araçları</button>
+<button onclick="show('İstatistikler API bağlantısından sonra açılacak.')"><span>📊</span>İstatistikler</button>
+<button onclick="show('Paylaşım planlama hazırlanıyor.')"><span>📅</span>Paylaşım planlama</button>
+<button onclick="show('API yönetimi hazırlanıyor.')"><span>🔌</span>API yönetimi</button>
+<button onclick="show('Ayarlar hazırlanıyor.')"><span>⚙️</span>Ayarlar</button>
+</div>
+<div id="result">Bir araç seçerek başlayabilirsin.</div>
+</section>
+<section class="card">
+<h3>🔗 Instagram API</h3>
+<p class="sub">Resmî Meta API bağlantısını sonraki aşamada kuracağız.</p>
+<button class="action" onclick="show('Meta API bağlantısı henüz kurulmadı.')">Bağlantı bilgisi</button>
+</section>
+<section class="card">
+<h3>✨ InstaPanel</h3>
+<p class="sub">Instagram araçları, hesap yönetimi ve analiz tek platformda.</p>
+</section>
+</main>
+<footer>InstaPanel © 2026</footer>
+<script>
+function show(message){
+document.getElementById('result').textContent=message;
+}
+</script>
+</body>
+</html>
