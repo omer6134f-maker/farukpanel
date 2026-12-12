@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -65,6 +64,123 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 function show(message){
 document.getElementById('result').textContent=message;
 }
+</script>
+<script>
+  (() => {
+    const API = "https://farukpanel-api.omer6134f.workers.dev";
+    const style = document.createElement("style");
+    style.textContent = `
+      #fp-auth{position:fixed;inset:0;z-index:99999;background:#100d1c;
+      display:flex;align-items:center;justify-content:center;padding:20px;
+      font-family:Arial,sans-serif;color:white}
+      #fp-box{width:100%;max-width:390px;background:#211b32;
+      padding:28px;border-radius:18px;box-sizing:border-box}
+      #fp-box h2{text-align:center;margin:0 0 22px}
+      #fp-box input{width:100%;box-sizing:border-box;padding:14px;
+      margin:8px 0;border:1px solid #514466;border-radius:9px;
+      background:#171222;color:white;font-size:16px}
+      #fp-box button{width:100%;padding:14px;margin-top:12px;
+      border:0;border-radius:9px;background:#8b5cf6;color:white;
+      font-size:16px;font-weight:bold}
+      #fp-box p{text-align:center;font-size:14px}
+      #fp-box a{color:#c4a5ff;cursor:pointer}
+      #fp-msg{color:#ffb4b4}
+    `;
+    document.head.appendChild(style);
+
+    const root = document.createElement("div");
+    root.id = "fp-auth";
+    document.body.appendChild(root);
+
+    let mode = "login";
+
+    function show(user) {
+      if (user) {
+        root.innerHTML = `
+          <div id="fp-box">
+            <h2>InstaPanel</h2>
+            <p>Hoş geldin ${user.email}</p>
+            <button id="fp-logout">Çıkış Yap</button>
+          </div>`;
+
+        document.getElementById("fp-logout").onclick = async () => {
+          await fetch(API + "/api/logout", {
+            method:"POST", credentials:"include"
+          });
+          show(null);
+        };
+        return;
+      }
+
+      root.innerHTML = `
+        <div id="fp-box">
+          <h2>InstaPanel</h2>
+          <input id="fp-email" type="email" placeholder="E-posta">
+          <input id="fp-pass" type="password" placeholder="Şifre">
+          <button id="fp-submit">${mode === "login" ? "Giriş Yap" : "Kayıt Ol"}</button>
+          <p id="fp-msg"></p>
+          <p>
+            <a id="fp-switch">${mode === "login" ? "Hesabın yok mu? Kayıt ol" : "Zaten hesabın var mı? Giriş yap"}</a>
+          </p>
+        </div>`;
+
+      document.getElementById("fp-switch").onclick = () => {
+        mode = mode === "login" ? "register" : "login";
+        show(null);
+      };
+
+      document.getElementById("fp-submit").onclick = async () => {
+        const email = document.getElementById("fp-email").value.trim();
+        const password = document.getElementById("fp-pass").value;
+        const msg = document.getElementById("fp-msg");
+
+        if (!email || !password) {
+          msg.textContent = "E-posta ve şifreni gir.";
+          return;
+        }
+
+        const button = document.getElementById("fp-submit");
+        button.disabled = true;
+        msg.textContent = "İşlem yapılıyor...";
+
+        try {
+          const response = await fetch(
+            API + (mode === "login" ? "/api/login" : "/api/register"),
+            {
+              method:"POST",
+              credentials:"include",
+              headers:{"Content-Type":"application/json"},
+              body:JSON.stringify({email,password})
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            msg.textContent = data.error || "İşlem başarısız.";
+            button.disabled = false;
+            return;
+          }
+
+          const check = await fetch(API + "/api/me", {
+            credentials:"include"
+          });
+          const result = await check.json();
+
+          if (result.loggedIn) show(result.user);
+          else msg.textContent = "Oturum açılamadı.";
+        } catch (error) {
+          msg.textContent = "Bağlantı hatası. Tekrar dene.";
+          button.disabled = false;
+        }
+      };
+    }
+
+    fetch(API + "/api/me", {credentials:"include"})
+      .then(r => r.json())
+      .then(data => show(data.loggedIn ? data.user : null))
+      .catch(() => show(null));
+  })();
 </script>
 </body>
 </html>
