@@ -288,6 +288,57 @@ document.getElementById("loginBtn").onclick =
 document.getElementById("registerBtn").onclick =
 () => sendRequest("/api/register");
 </script>
+  
+<script>
+const API = "https://farukpanel-api.omer6134f.workers.dev";
+
+async function accountRequest(path) {
+  const email = document.getElementById("userEmail").value.trim();
+  const password = document.getElementById("userPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  if (!email || !password) {
+    message.textContent = "E-posta ve şifre gerekli.";
+    return;
+  }
+
+  message.textContent = "İşlem yapılıyor...";
+
+  try {
+    const response = await fetch(API + path, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email, password })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      message.textContent = result.error || "İşlem başarısız.";
+      return;
+    }
+
+    message.textContent =
+      path === "/register"
+        ? "Kayıt başarılı! Şimdi giriş yapabilirsin."
+        : "Giriş başarılı!";
+
+  } catch (error) {
+    message.textContent = "Bağlantı hatası. Tekrar dene.";
+  }
+}
+
+document.getElementById("registerBtn").onclick = () =>
+  accountRequest("/register");
+
+document.getElementById("loginBtn").onclick = () =>
+  accountRequest("/login");
+</script>
+</body>
+</html>
+
 </body>
 </html>
 
